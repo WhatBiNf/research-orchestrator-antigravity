@@ -1,57 +1,165 @@
-# Research Orchestrator (`v1.1.0`)
+<p align="center">
+  <img src="assets/logo.svg" alt="Research Orchestrator Logo" width="110" height="110" />
+</p>
 
-面向**环境科学、微生物学与理学实验**的 Antigravity 分级轻量化科研多智能体插件，在保留**零幻觉引用 + 零编造数字**底线的前提下，通过 **Lite / Standard / Deep 三级路由** 与 **模型分层（Light Recommended）** 大幅降低日常科研任务的 Token 与高档模型配额消耗。
+<h1 align="center">Research Orchestrator for Antigravity</h1>
 
-## 核心角色与模型分层
+<p align="center">
+  <strong>English</strong> | <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-| 代理 | 主/子代理 | 默认 `model` | 职责与轻量化策略 |
+<p align="center">
+  A tiered, token-efficient multi-agent scientific research plugin for <strong>Google Antigravity</strong>—built for environmental science, microbiology, and experimental natural sciences (and easily adaptable to any research domain).
+</p>
+
+---
+
+## Overview & Architecture
+
+`research-orchestrator` packages a Principal Investigator coordinator (`research-orchestrator`) together with 5 specialized subagents, 4 progressive skills, and non-negotiable research integrity rules into a single Antigravity plugin:
+
+- **Zero Hallucinated Citations & Numbers**: Every DOI/PMID/arXiv ID and every statistic (`n`, `p`/`q`-value, effect size) must trace to verified literature records or executed script outputs.
+- **Tiered Token-Efficiency (`Lite` / `Standard` / `Deep`)**: Defaults to the lightest sufficient path so daily edits and single figures stay fast and cheap, while preserving full red-team auditing when explicitly needed for journal submission.
+- **Python + R Dual-Stack Analytics & Word-Ready Writing**: Combines `vegan`/`phyloseq`/`lme4`/`ggplot2` (R) and `pandas`/`scipy`/`matplotlib` (Python) with clean, Word-paste-friendly Markdown manuscripts, Unicode chemistry/SI units, and synchronized `.bib`/`.ris` bibliographies.
+
+```mermaid
+flowchart TD
+    User["Researcher (User)"] <-->|"Clarify scope & tier"| Orch["research-orchestrator (PI, inherit)"]
+    Orch -->|"Lite: Single edit or plot"| Check["Deterministic Python/R Check"]
+    Orch -->|"Standard / Deep: Fresh per-phase subagents"| Sub["Specialized Workers"]
+    Orch -->|"Batch 5+ papers"| WF["run_workflow (Parallel JSON Schema)"]
+
+    Sub --> S1["lit-searcher (flash, uncapped on-demand)"]
+    Sub --> S2["workspace-finder (flash, read-only <=3 probes)"]
+    Sub --> S3["data-analyst (flash, Python+R + PNG QA)"]
+    Sub --> S5["academic-writer (inherit, Word-ready MD)"]
+
+    S1 --> Ledger["Disk Artifacts / Shared Blackboard"]
+    S2 --> Ledger
+    S3 --> Ledger
+    S5 --> Ledger
+
+    Ledger -->|"Standard: 1x flash Quick Audit | Deep: inherit Red-Team"| S4["research-auditor (read-only)"]
+    S4 -->|"VERDICT: PASS"| Orch
+    S4 -->|"REVISE -> Script diff re-check (Standard) or Re-audit (Deep)"| Orch
+```
+
+---
+
+## Included Components
+
+### 1. Custom Agents (6)
+
+| Agent | Session Scope | Default `model` | Tool Boundary & Role |
 | :--- | :--- | :--- | :--- |
-| `research-orchestrator` | `main` | `inherit` | 总控 PI：分级路由、轻量终端检查、调度与防上下文膨胀把关 |
-| `academic-writer` | `main` / `sub` | `inherit` | Word 友好型 Markdown 写作、三线表、Unicode 化学式/单位、`.bib`/`.ris`（单次合并脚本自检） |
-| `data-analyst` | `main` / `sub` | `flash` | Python + R 双栈统计建模与出版级绘图（支持草图轻模式；复杂建模可单次提档 `inherit`） |
-| `research-auditor` | `main` / `sub` | `flash` | 独立只读审计（默认 Quick Audit 只查 `CRITICAL`；投稿级 Deep 审计可提档 `inherit`） |
-| `lit-searcher` | `main` / `sub` | `flash` | 文献检索与分类学核对（**无篇数/检索次数硬上限**；仅按需触发；沙箱断网快退至 `search_web`） |
-| `workspace-finder` | `sub` only | `flash` | 本地数据集/脚本/PDF 只读寻址（≤ 3 条合并探针命令，返回 ≤ 120 行紧凑索引） |
+| **`research-orchestrator`** | `mainAgent: true` | `inherit` | Research PI: tiered routing (`Lite`/`Standard`/`Deep`), lightweight shell checks, subagent orchestration, anti-context-bloat guardrails |
+| **`academic-writer`** | `main` & `subagent` | `inherit` | Word-paste-friendly Markdown IMRaD drafting, GFM three-line tables, Unicode chemistry/SI units, italicized binomials, `.bib`/`.ris`, single consolidated check |
+| **`data-analyst`** | `main` & `subagent` | `flash` | Python + R statistical modeling, microbial community ecology, dual PNG + PDF/SVG export, mandatory `read_file` visual QA (`Draft` vs `Submission` mode; overridable to `inherit`) |
+| **`research-auditor`** | `main` & `subagent` | `flash` | Strictly read-only auditor (`Quick Audit` for `CRITICAL` defects by default; `Full Red-Team Audit` with `Model="inherit"` on explicit Deep request) |
+| **`lit-searcher`** | `main` & `subagent` | `flash` | Literature & taxonomy specialist (uncapped thorough search when requested, on-demand only, immediate `search_web` + local PDF fallback if shell network is sandbox-blocked) |
+| **`workspace-finder`** | `subagent` only | `flash` | Strictly read-only local data/script/PDF indexer (`<= 3` consolidated probes, compact `<= 120`-line inventory) |
 
-## 三级任务模式（默认从轻）
+### 2. Progressive Skills (4) & Always-On Rules (1)
 
-1. **Lite（日常默认）**：改写段落、核对单个数据表、绘制单张图。主控直接处理或只派 1 个子代理，跑确定性 Python/R 脚本自检，**不自动拉起文献检索或审计代理**。
-2. **Standard（多环节科研任务）**：如“分析 + 草图 + 文稿重构”。只派真正需要的子代理，**按阶段拆开新子代理**（算表与画图各自干净上下文，避免单代理滚到 50 万 tokens），收尾只跑 **1 轮 `flash` Quick Audit** + 修复后脚本复核 diff。
-3. **Deep（投稿终审级，需显式触发）**：在提示词中明确说 **“深度模式 / 投稿级 / 深度审计”** 时开启——全套文献核验 + `Model="inherit"` 红队 `research-auditor`（最多 2 轮至 `VERDICT: PASS`）。
+- **`skills/research-workflow/SKILL.md`**: Ready-to-adapt `run_workflow` Python orchestration templates (`phase`, `parallel`, `pipeline`, JSON `schema`) for multi-query sweeps and batch paper extraction.
+- **`skills/data-viz-standards/SKILL.md`**: Publication-grade standards (*ES&T*, *Water Research*, *ISME J*, *Microbiome*) with R `ggplot2` and Python `matplotlib` templates + 6-point PNG visual QA checklist.
+- **`skills/audit-checklist/SKILL.md`**: Two-mode audit protocol (`Quick Audit` vs `Full Red-Team Audit`) covering citation entailment, pseudoreplication, `<LOD`, compositional microbiome pitfalls, FDR, and numeric parity.
+- **`skills/paper-writing/SKILL.md`**: IMRaD structure, Word-friendly Unicode notation (`NH₄⁺`, `mg·L⁻¹`), taxonomy/gene formatting, synchronized bibliography, and Rebuttal table templates.
+- **`rules/AGENTS.md`**: Concise always-on integrity rules (`Zero Hallucinated Citations`, `Zero Fabricated Numbers`, `On-Demand Disk Handoffs`, and `Audit Policy A`).
 
-## 快速启动
+---
+
+## Tiered Orchestration & Audit Policy A
+
+| Tier | When Used | Subagents & Audit Behavior |
+| :--- | :--- | :--- |
+| **`Lite`** (Default single-target) | Edit a paragraph, verify a table, generate 1 figure | Direct execution or 1 specialist + deterministic Python/R script check. **Does not** spawn `lit-searcher`, `workspace-finder`, or `research-auditor`. |
+| **`Standard`** (Multi-stage research) | Multi-table analysis + draft figures + manuscript rewrite | Dispatches only needed specialists in **fresh per-phase subagents** (no 500k-token snowballing). Runs **at most 1 round** of `flash` Quick Audit (`CRITICAL` issues), then confirms fixes via deterministic diff script. |
+| **`Deep`** (Explicit opt-in) | User explicitly asks for *"深度模式 / 投稿级 / 深度审计 / deep audit / submission-grade"* | Full literature verification + `Submission Mode` figures + `Model="inherit"` full red-team `research-auditor` (up to 2 cycles) requiring `VERDICT: PASS`. |
+
+---
+
+## Installation into Antigravity
+
+### Option 1: Install Directly from GitHub via CLI (Recommended)
 
 ```bash
-# 以科研总控启动 CLI
-agy --agent research-orchestrator
+# Optional: validate the plugin before installing
+agy plugin validate https://github.com/WhatBiNf/research-orchestrator-antigravity
 
-# 检查插件与已注册代理
+# Install globally into ~/.gemini/config/plugins/
+agy plugin install https://github.com/WhatBiNf/research-orchestrator-antigravity
+```
+
+Once installed, it automatically becomes available across the **Antigravity CLI (`agy`)**, **Antigravity 2.0 Desktop App**, and **IDE extensions**.
+
+### Option 2: Clone Locally (CLI or Interactive `/plugin` UI)
+
+```bash
+git clone https://github.com/WhatBiNf/research-orchestrator-antigravity.git
+agy plugin install ./research-orchestrator-antigravity
+```
+
+Or in the Antigravity CLI / Desktop App, run `/plugin` → **`+ Install from local directory...`** and select the cloned folder.
+
+### Option 3: Project-Scoped Team Sharing
+
+Copy the plugin directory (excluding `.git` and `.gitignore`) to `<your-project>/.agents/plugins/research-orchestrator/` and commit it so collaborators automatically load it when opening the repository.
+
+### Verify, Update, or Uninstall
+
+```bash
+# Check installed plugins and registered agents
 agy plugin list
 agy agents
+
+# Update to latest GitHub version
+agy plugin install https://github.com/WhatBiNf/research-orchestrator-antigravity
+
+# Uninstall
+agy plugin uninstall research-orchestrator
 ```
 
-在 Antigravity 2.0 桌面端新建对话时选择 **research-orchestrator**，或会话内输入 `/agents` 切换。
+### Recommended Companion Plugin
 
-## Git 源码开发与版本迭代工作流
-
-本插件源码托管于本 Git 仓库（`v1.0.0` → `v1.1.0`），日常修改与发布闭环如下：
+Install the official **Scientific Literature** plugin so `lit-searcher` and `research-auditor` automatically inherit OpenAlex, PubMed, Europe PMC, bioRxiv, arXiv, `map-ncbi-taxonomy`, `paper-processing`, and `citation-checker`:
 
 ```bash
-cd /Users/wangbin/project/PluginsAndSkills/research-orchestrator-antigravity
-
-# 1. 修改 agents/、skills/、rules/ 或 plugin.json，并更新 CHANGELOG.md
-# 2. 严格校验（必须 0 error / 0 warning）
-agy plugin validate --strict .
-
-# 3. Git 提交并打版本 tag
-git add .
-git commit -m "chore: describe your change"
-git tag -a v1.1.x -m "Release v1.1.x"
-
-# 4. 同步安装到 Antigravity 全局插件目录生效
-agy plugin install .
+agy plugin install scientific-literature@antigravity-plugins-official
 ```
 
-## 配套插件
+---
 
-建议保持官方 **Scientific Literature** 插件启用，以配合 `lit-searcher`（OpenAlex/PubMed/EuropePMC/bioRxiv/arXiv/`map-ncbi-taxonomy`）与 `research-auditor`（`citation-checker`/`citation-check-viewer`）。
+## Quick Start & Example Prompts
+
+1. **Launch in CLI**:
+   ```bash
+   agy --agent research-orchestrator
+   ```
+   *(Or start normally and switch anytime inside chat with `/agents`.)*
+2. **Launch in Antigravity 2.0 Desktop App**:
+   Start a new conversation and select **`research-orchestrator`** from the agent picker (or click one of the 3 built-in starter prompts on the plugin card).
+3. **Optional Dual-Model Stacking**:
+   Combine `research-orchestrator` with `/model` → **`Orchestrator`** (strong Planner + fast Executor) for maximum cost-efficiency.
+
+**Example Prompts**:
+- *Lite*: `Polish this Results paragraph into Word-ready Markdown and verify every number against tables/stats_summary.csv.`
+- *Standard*: `Analyze data/microbiome_counts.tsv and data/env_metadata.csv using R (vegan PERMANOVA + betadisper), generate draft PNG + PDF figures, and run a Quick Audit.`
+- *Deep*: `Run a deep submission-grade review (深度审计) of drafts/manuscript.md against our scripts, figures, and bibliography.`
+
+---
+
+## Customization & Local Development
+
+- **Adapt to another discipline**: Edit `skills/data-viz-standards/SKILL.md`, `skills/audit-checklist/SKILL.md`, and `skills/paper-writing/SKILL.md` to swap domain checks (e.g., clinical trials, materials characterization, or ML benchmarks).
+- **Adjust model tiers**: Edit `model:` in `agents/*.md` (`flash`, `inherit`, `pro`, `flash_lite`).
+- **Validate edits strictly** before committing or installing:
+  ```bash
+  agy plugin validate --strict .
+  ```
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).

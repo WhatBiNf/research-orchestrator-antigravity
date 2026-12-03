@@ -1,8 +1,14 @@
 {
   "name": "research-orchestrator",
   "displayName": "Research Orchestrator",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Token-efficient tiered (Lite/Standard/Deep) scientific research orchestrator for environmental, microbiology, and natural science workflows: scoping, uncapped on-demand literature search, fast workspace discovery, Python/R analysis & visualization, quick/red-team auditing, and Word-friendly Markdown writing.",
+  "author": {
+    "name": "Benjamin Wang",
+    "url": "https://github.com/WhatBiNf"
+  },
+  "homepage": "https://github.com/WhatBiNf/research-orchestrator-antigravity",
+  "repository": "https://github.com/WhatBiNf/research-orchestrator-antigravity",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "【Lite】帮我润色/重构这段实验结果或单张图表，并跑轻量脚本核对数值一致",
