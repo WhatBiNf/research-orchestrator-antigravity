@@ -1,0 +1,12 @@
+{
+  "name": "research-orchestrator",
+  "displayName": "Research Orchestrator",
+  "version": "1.0.0",
+  "description": "Multi-agent scientific research orchestrator for environmental, microbiology, and natural science workflows: scoping, literature search, local discovery, Python/R analysis & visualization, independent red-team auditing, and Word-friendly Markdown writing.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "启动新课题调研：先向我澄清研究问题，再并行检索环境/微生物文献并盘点本地实验数据",
+    "用 Python 或 R 分析当前目录实验数据并绘制出版级图表，完成后交由独立审计代理复核",
+    "基于已核实证据账本与统计结果，撰写可直接整理到 Word 的 Markdown 论文章节并审计引文"
+  ]
+}
